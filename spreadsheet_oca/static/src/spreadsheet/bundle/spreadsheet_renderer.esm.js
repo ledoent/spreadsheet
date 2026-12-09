@@ -176,7 +176,7 @@ export class SpreadsheetRenderer extends Component {
             this.props.record.revisions
         );
         useSubEnv({
-            saveSpreadsheet: this.onSpreadsheetSaved.bind(this),
+            saveSpreadsheet: this.saveSpreadsheet.bind(this),
             downloadAsXLXS: this.downloadAsXLXS.bind(this),
         });
         onWillStart(async () => {
@@ -193,9 +193,12 @@ export class SpreadsheetRenderer extends Component {
             this.spreadsheet_model.dispatch("EVALUATE_CELLS", {sheetId});
         });
     }
-    async onSpreadsheetSaved() {
+    async saveSpreadsheet() {
         const data = this.spreadsheet_model.exportData();
         await this.env.saveRecord({spreadsheet_raw: data});
+    }
+    async onSpreadsheetSaved() {
+        await this.saveSpreadsheet();
         await this.spreadsheet_model.leaveSession();
         this.spreadsheet_model.off("update", this);
     }
