@@ -41,7 +41,7 @@ export class SpreadsheetTransportService {
         );
     }
     async sendMessage(message) {
-        if (message.type === "CLIENT_MOVED" || message.type === "CLIENT_JOINED") {
+        if (message.type === "CLIENT_MOVED") {
             this._debouncedSendMessage(message);
             return;
         }

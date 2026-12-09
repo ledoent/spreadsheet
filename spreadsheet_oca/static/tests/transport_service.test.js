@@ -1,4 +1,5 @@
 import {advanceTime, describe, expect, freezeTime, test} from "@odoo/hoot";
+import {Model} from "@odoo/o-spreadsheet";
 import {SpreadsheetTransportService} from "@spreadsheet_oca/spreadsheet/bundle/spreadsheet_renderer.esm";
 
 describe.current.tags("headless");
@@ -89,4 +90,21 @@ test("leave drops a pending cursor move", async () => {
     transport.leave("client");
     await advanceTime(200);
     expect(calls).toHaveLength(0);
+});
+
+test("CLIENT_JOINED survives a sheet switch right after load", async () => {
+    freezeTime();
+    const {transport, calls} = makeTransport();
+    const model = new Model(
+        {},
+        {transportService: transport, client: {id: "me", name: "me"}}
+    );
+    const from = model.getters.getActiveSheetId();
+    model.dispatch("CREATE_SHEET", {sheetId: "s2", position: 1, name: "Pivot"});
+    model.dispatch("ACTIVATE_SHEET", {sheetIdFrom: from, sheetIdTo: "s2"});
+    await advanceTime(1000);
+    const presence = calls
+        .filter((m) => m.type.startsWith("CLIENT_"))
+        .map((m) => m.type);
+    expect(presence).toEqual(["CLIENT_JOINED", "CLIENT_MOVED"]);
 });
